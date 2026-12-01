@@ -268,10 +268,22 @@ html, body {
 
 .slide video { position: relative; width: 100%; height: 100%; object-fit: cover; }
 
-.sound-hint {
-  position: fixed; top: 1vh; right: 1.2vw; z-index: 20;
-  padding: 0.6vh 1.2vw; border-radius: 99px;
-  background: rgba(233, 208, 139, 0.92); color: #10281f;
-  font-size: max(12px, min(2vh, 1.4vw)); font-weight: 600;
+.sound-btn {
+  flex: none;
+  width: 4.2vh; height: 4.2vh;                 /* small square */
+  margin-left: 1vh;
+  display: grid; place-items: center;
+  padding: 0.7vh;
+  border-radius: 0.8vh;
+  border: 1px solid var(--gold-dim);
+  background: var(--bg-2);                     /* same dark green as the page background on the left */
+  color: rgba(244, 241, 230, 0.45);            /* dim = sound off */
+  cursor: pointer;
 }
-.sound-hint[hidden] { display: none; }
+.sound-btn[hidden] { display: none; }
+.sound-btn svg { width: 100%; height: 100%; }
+.sound-btn.on { color: var(--gold); }          /* gold = sound on */
+.sound-btn .waves { display: none; }
+.sound-btn.on .waves { display: inline; }
+.sound-btn.on .slash { display: none; }
+.sound-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
