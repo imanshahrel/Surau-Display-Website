@@ -27,7 +27,7 @@ window.CONFIG = {
   hijriOffsetDays: 0,
 
   // Alerts
-  alertMinutesBefore: 10,   // "10 minutes to prayer" alert starts this early
+  alertMinutesBefore: 1,   // "10 minutes to prayer" alert starts this early
   alertAtTimeMinutes: 5,          // "Prayer time has entered" alert stays this long
   adhan: "assets/adhan.mp3",   // adhan for all prayers
   // adhanSubuh: "",              // optional: a different file only for Subuh, e.g. "assets/adhan-subuh.mp3"
