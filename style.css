@@ -266,7 +266,7 @@ html, body {
 /* prayer times use the same font colour as the scrolling text */
 .prayer { color: var(--text); }
 
-.slide video { position: relative; width: 100%; height: 100%; object-fit: cover; }
+.slide video { position: relative; width: 100%; height: 100%; object-fit: contain; }
 
 .sound-btn {
   flex: none;
