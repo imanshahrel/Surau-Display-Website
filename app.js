@@ -298,34 +298,60 @@
     } catch (e) { console.warn("slides.json unavailable", e); }
   }
 
+  
+  const isVideo = (src) => /\.(mp4|webm|m4v|mov|ogv)(\?.*)?$/i.test(src);
+
   function buildSlides(list, secs) {
     const box = $("slideshow");
-    clearInterval(slideTimer);
+    clearTimeout(slideTimer);
     box.replaceChildren();
     if (!list.length) {
       box.innerHTML = '<div class="slide-empty">Tiada slaid</div>';
       return;
     }
-    const els = list.map((src) => {
-      const s = document.createElement("div");
-      s.className = "slide";
-      s.style.setProperty("--img", `url("${src}")`);
-      const img = document.createElement("img");
-      img.src = src;
-      img.alt = "";
-      s.appendChild(img);
-      box.appendChild(s);
-      return s;
+    const slides = list.map((src) => {
+      const el = document.createElement("div");
+      el.className = "slide";
+      const video = isVideo(src);
+      let media;
+      if (video) {
+        media = document.createElement("video");
+        media.muted = true;          // muted videos may autoplay without a click
+        media.playsInline = true;
+        media.preload = "auto";
+        media.src = src;
+      } else {
+        el.style.setProperty("--img", `url("${src}")`);
+        media = document.createElement("img");
+        media.src = src;
+        media.alt = "";
+      }
+      el.appendChild(media);
+      box.appendChild(el);
+      return { el, media, video };
     });
-    let i = 0;
-    els[0].classList.add("active");
-    if (els.length > 1) {
-      slideTimer = setInterval(() => {
-        els[i].classList.remove("active");
-        i = (i + 1) % els.length;
-        els[i].classList.add("active");
-      }, secs * 1000);
+
+    function show(n) {
+      clearTimeout(slideTimer);
+      slides.forEach((s, idx) => {
+        s.el.classList.toggle("active", idx === n);
+        if (s.video && idx !== n) s.media.pause();
+      });
+      const cur = slides[n];
+      const next = () => show((n + 1) % slides.length);
+      if (cur.video) {
+        const m = cur.media;
+        const skipSoon = () => { clearTimeout(slideTimer); slideTimer = setTimeout(next, 3000); };
+        m.currentTime = 0;
+        m.onended = next;                         // go on when the video finishes
+        m.onerror = skipSoon;                     // broken file: move on
+        m.play().catch(skipSoon);
+        slideTimer = setTimeout(next, (C.videoMaxSeconds || 300) * 1000);   // safety net if a video stalls
+      } else if (slides.length > 1) {
+        slideTimer = setTimeout(next, secs * 1000);
+      }
     }
+    show(0);
   }
 
   // ---------- Boot ----------
