@@ -180,25 +180,35 @@
   const adhanSubuh = C.adhanSubuh ? new Audio(C.adhanSubuh) : null;
   [adhanMain, adhanSubuh].forEach((a) => { if (a) a.preload = "auto"; });
   let adhanPlayed = "";
+  let soundOn = false;      // true once the sound button is switched on (or the browser already allows sound)
 
   function playAdhan(p) {
+    if (!soundOn) return;                         // button is off: stay silent
     const stamp = todayKey + p.key;
     if (adhanPlayed === stamp) return;            // only once per prayer
     adhanPlayed = stamp;
     const a = (p.key === "subuh" && adhanSubuh) || adhanMain;
     if (!a) return;
     a.currentTime = 0;
-    a.play().catch(() => console.warn("Adhan blocked by the browser: click or tap the page once"));
+    a.play().catch(() => console.warn("Adhan blocked by the browser"));
   }
 
-  // Browsers only allow sound after one click/tap per page load. Show a small hint until then.
-  if (C.adhan) {
-    const SILENCE = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
-    const hint = $("soundHint");
-    const unlocked = () => { hint.hidden = true; };
-    ["pointerdown", "keydown", "touchstart"].forEach((ev) => addEventListener(ev, unlocked, { once: true }));
-    new Audio(SILENCE).play().then(unlocked).catch(() => { hint.hidden = false; });
+  // Sound button in the top bar. Browsers need one click per page load before they allow sound.
+  // Click = switch on, click again = switch off.
+  const SILENCE = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
+  const soundBtn = $("soundBtn");
+  soundBtn.hidden = !C.adhan;
+  function paintSoundBtn() {
+    soundBtn.classList.toggle("on", soundOn);
+    soundBtn.setAttribute("aria-pressed", soundOn);
+    soundBtn.title = soundOn ? "Suara azan: hidup" : "Suara azan: mati (klik untuk hidupkan)";
   }
+  soundBtn.addEventListener("click", () => {
+    if (soundOn) { soundOn = false; paintSoundBtn(); return; }
+    new Audio(SILENCE).play().then(() => { soundOn = true; paintSoundBtn(); }).catch(() => {});
+  });
+  // If the browser was started with the autoplay flag, sound is already allowed:
+  new Audio(SILENCE).play().then(() => { soundOn = true; paintSoundBtn(); }).catch(paintSoundBtn);
   
   // ---------- Alerts ----------
     function updateAlert(k) {
@@ -230,6 +240,7 @@
       }
       // 2) prayer time has entered
       if (nowSec >= t && nowSec < t + post) {
+        if (nowSec < t + 30) playAdhan(p);
         $("alertKicker").textContent = "Telah masuk waktu";
         $("alertTitle").textContent = p.label;
         $("alertSub").textContent = "Marilah menunaikan solat, luruskan dan rapatkan saf";
@@ -396,6 +407,5 @@
   // Reload once a day (~3:30 AM KL) so any new code/config on GitHub is picked up
   setInterval(() => {
     const k = klParts(new Date());
-    if (k.h === 3 && k.mi === 30 && k.s < 2) location.reload();
-  }, 1000);
+    if (C.dailyReload !== false && k.h === 3 && k.mi === 30 && k.s < 2) location.reload();  }, 1000);
 })();
