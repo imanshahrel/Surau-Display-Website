@@ -175,6 +175,31 @@
     updateAlert(k);
   }
 
+  // ---------- Adhan (sound) ----------
+  const adhanMain  = C.adhan ? new Audio(C.adhan) : null;
+  const adhanSubuh = C.adhanSubuh ? new Audio(C.adhanSubuh) : null;
+  [adhanMain, adhanSubuh].forEach((a) => { if (a) a.preload = "auto"; });
+  let adhanPlayed = "";
+
+  function playAdhan(p) {
+    const stamp = todayKey + p.key;
+    if (adhanPlayed === stamp) return;            // only once per prayer
+    adhanPlayed = stamp;
+    const a = (p.key === "subuh" && adhanSubuh) || adhanMain;
+    if (!a) return;
+    a.currentTime = 0;
+    a.play().catch(() => console.warn("Adhan blocked by the browser: click or tap the page once"));
+  }
+
+  // Browsers only allow sound after one click/tap per page load. Show a small hint until then.
+  if (C.adhan) {
+    const SILENCE = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
+    const hint = $("soundHint");
+    const unlocked = () => { hint.hidden = true; };
+    ["pointerdown", "keydown", "touchstart"].forEach((ev) => addEventListener(ev, unlocked, { once: true }));
+    new Audio(SILENCE).play().then(unlocked).catch(() => { hint.hidden = false; });
+  }
+  
   // ---------- Alerts ----------
     function updateAlert(k) {
     const box = $("alert");
