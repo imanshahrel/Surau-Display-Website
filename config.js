@@ -29,7 +29,7 @@ window.CONFIG = {
   // Alerts
   alertMinutesBefore: 10,   // "10 minutes to prayer" alert starts this early
   alertAtTimeMinutes: 5,          // "Prayer time has entered" alert stays this long
-  adhan: "assets/adhan.mp3",   // adhan for all prayers
+  adhan: "assets/beduk.mp3",   // adhan for all prayers
   // adhanSubuh: "",              // optional: a different file only for Subuh, e.g. "assets/adhan-subuh.mp3"
   dailyReload: false,           // set to false if you use the tap method instead of the browser flag
   iqamahCountdownMinutes: 5,     // iqamah countdown, starts right after the alert above
